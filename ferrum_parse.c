@@ -15,6 +15,14 @@ void ferrum_line_reset(ferrum_line_t *lb)
 	lb->overflow = false;
 }
 
+void ferrum_line_tick(ferrum_line_t *lb, uint32_t now_ms)
+{
+	if (lb->pos > 0 && (uint32_t)(now_ms - lb->last_ms) > FERRUM_IDLE_GAP_MS) {
+		lb->pos = 0;
+		lb->overflow = false;
+	}
+}
+
 bool ferrum_line_feed(ferrum_line_t *lb, uint8_t b, uint32_t now_ms,
                       const char **line, uint8_t *len)
 {
@@ -72,10 +80,21 @@ bool ferrum_parse_int(const char *s, size_t len, int32_t *out)
 	return true;
 }
 
+// Ferrum spec §5: the include_sw flag accepts true/false in any case.
+static bool ieq(const char *s, const char *lit, size_t len)
+{
+	for (size_t i = 0; i < len; i++) {
+		char c = s[i];
+		if (c >= 'A' && c <= 'Z') c = (char)(c + ('a' - 'A'));
+		if (c != lit[i]) return false;
+	}
+	return true;
+}
+
 static bool parse_bool(const char *s, size_t len, bool *out)
 {
-	if (len == 4 && memcmp(s, "true", 4) == 0)  { *out = true;  return true; }
-	if (len == 5 && memcmp(s, "false", 5) == 0) { *out = false; return true; }
+	if (len == 4 && ieq(s, "true", 4))  { *out = true;  return true; }
+	if (len == 5 && ieq(s, "false", 5)) { *out = false; return true; }
 	return false;
 }
 

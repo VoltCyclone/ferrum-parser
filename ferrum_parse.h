@@ -31,7 +31,7 @@
 extern "C" {
 #endif
 
-#define FERRUM_PARSE_VERSION "0.1.0"
+#define FERRUM_PARSE_VERSION "0.2.0"
 
 #ifndef FERRUM_LINE_MAX
 #define FERRUM_LINE_MAX 128        // includes the NUL; longer lines are dropped
@@ -73,6 +73,11 @@ void ferrum_line_reset(ferrum_line_t *lb);
 bool ferrum_line_feed(ferrum_line_t *lb, uint8_t b, uint32_t now_ms,
                       const char **line, uint8_t *len);
 
+// Apply the idle-gap rule without a new byte: drops a partial line once
+// FERRUM_IDLE_GAP_MS has passed since its last byte. Optional; call from a
+// poll loop if partial lines should not linger until the next byte arrives.
+void ferrum_line_tick(ferrum_line_t *lb, uint32_t now_ms);
+
 // ---------------------------------------------------------------------------
 // Commands
 // ---------------------------------------------------------------------------
@@ -84,7 +89,7 @@ typedef enum {
 	FERRUM_CMD_BUTTON,       // km.left/right/middle/side1/side2([0|1])
 	FERRUM_CMD_CLICK,        // km.click(0..4)
 	FERRUM_CMD_WHEEL,        // km.wheel(n)
-	FERRUM_CMD_CATCH_XY,     // km.catch_xy(ms[, true|false])
+	FERRUM_CMD_CATCH_XY,     // km.catch_xy(ms[, true|false])  (bool in any case)
 	FERRUM_CMD_KB_DOWN,      // km.down(key)
 	FERRUM_CMD_KB_UP,        // km.up(key)
 	FERRUM_CMD_KB_PRESS,     // km.press(key)

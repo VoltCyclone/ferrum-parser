@@ -92,6 +92,9 @@ static void test_catch(void)
 	CHECK(c.u.catch_xy.has_flag && c.u.catch_xy.flag);
 	CHECK(P("km.catch_xy(-5, false)", &c) == FERRUM_PARSE_OK && c.u.catch_xy.dur_ms == 0 && !c.u.catch_xy.flag);
 	expect_status("km.catch_xy(5, yes)", FERRUM_PARSE_BAD_ARGS);
+	CHECK(P("km.catch_xy(5, TRUE)", &c) == FERRUM_PARSE_OK && c.u.catch_xy.flag);
+	CHECK(P("km.catch_xy(5, FaLsE)", &c) == FERRUM_PARSE_OK && c.u.catch_xy.has_flag && !c.u.catch_xy.flag);
+	expect_status("km.catch_xy(5, truee)", FERRUM_PARSE_BAD_ARGS);
 	expect_status("km.catch_xy()", FERRUM_PARSE_BAD_ARGS);
 }
 
@@ -171,6 +174,14 @@ static void test_line(void)
 	CHECK(feed_str(&lb, "km.in", &now, 1, lines, 4) == 0);
 	now += FERRUM_IDLE_GAP_MS - 1;
 	CHECK(feed_str(&lb, "it()\n", &now, 1, lines, 4) == 1 && strcmp(lines[0], "km.init()") == 0);
+
+	// ferrum_line_tick drops a stale partial line without a new byte.
+	CHECK(feed_str(&lb, "km.in", &now, 1, lines, 4) == 0);
+	ferrum_line_tick(&lb, now + FERRUM_IDLE_GAP_MS);
+	CHECK(lb.pos == 5);
+	ferrum_line_tick(&lb, now + FERRUM_IDLE_GAP_MS + 1);
+	CHECK(lb.pos == 0);
+	now += FERRUM_IDLE_GAP_MS + 1;
 
 	// Timer wraparound.
 	now = 0xFFFFFFF0u;

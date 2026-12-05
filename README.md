@@ -6,13 +6,13 @@ and its host tools.
 
 It only handles syntax, argument validation and formatting. It does no I/O, allocates
 nothing, keeps no global state, and doesn't use printf or atoi. Each consumer keeps its
-own action layer and transport. It compiles to about 2.1 KB of code on Cortex-M7 (`-Os`).
+own action layer and transport. It compiles to about 2.3 KB of code on Cortex-M7 (`-Os`).
 
 ## API
 
 | Piece | What it does |
 |---|---|
-| `ferrum_line_t`, `ferrum_line_feed()` | Byte-to-line framing. Handles CR/LF, drops overflowed lines (127 chars max), and drops a partial line after 25 ms of idle so garbage from a wrong-baud burst doesn't prefix the next command. |
+| `ferrum_line_t`, `ferrum_line_feed()`, `ferrum_line_tick()` | Byte-to-line framing. Handles CR/LF, drops overflowed lines (127 chars max), and drops a partial line after 25 ms of idle so garbage from a wrong-baud burst doesn't prefix the next command. |
 | `ferrum_parse_line()` → `ferrum_cmd_t` | A tagged union of the parsed command. Status is `OK` / `EMPTY` / `JUNK` / `UNKNOWN` / `BAD_ARGS`. |
 | `ferrum_fmt_*()` | Reply and callback text: `0/1`, `(x, y)`, `kmbox: Ferrum`, `km.<byte>`, `Axes(...)`, `Keys(...)`. |
 | `ferrum_parse_int()`, `ferrum_sort_keys()` | Helpers for consumers that add their own commands. |
