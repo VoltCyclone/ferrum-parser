@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host tests (ASan/UBSan)
+        run: make test
+      - name: CMake build + ctest
+        run: |
+          cmake -S . -B build/cmake
+          cmake --build build/cmake
+          ctest --test-dir build/cmake --output-on-failure
+      - name: Install ARM GCC
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+      - name: Cross-compile check
+        run: make check-arm
